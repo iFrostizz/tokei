@@ -54,6 +54,7 @@ mod consts;
 mod language;
 mod sort;
 mod stats;
+mod ignore_rust_tests;
 
 pub use self::{
     config::Config,

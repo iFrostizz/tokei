@@ -38,6 +38,8 @@ pub struct Config {
     /// Don't respect VCS ignore files (.gitignore, .hgignore, etc.), including those in
     /// parent directories. *Default:* `false`.
     pub no_ignore_vcs: Option<bool>,
+    /// TODO
+    pub ignore_rust_tests: Option<bool>,
     /// Whether to treat doc strings in languages as comments.  *Default:*
     /// `false`.
     pub treat_doc_strings_as_comments: Option<bool>,
@@ -135,6 +137,9 @@ impl Config {
             no_ignore_vcs: current_dir
                 .no_ignore_vcs
                 .or(home_dir.no_ignore_vcs.or(conf_dir.no_ignore_vcs)),
+            ignore_rust_tests: current_dir
+                .ignore_rust_tests
+                .or(home_dir.ignore_rust_tests.or(conf_dir.ignore_rust_tests)),
         }
     }
 }
