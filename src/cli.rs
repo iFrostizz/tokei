@@ -44,6 +44,7 @@ pub struct Cli {
     pub no_ignore_parent: bool,
     pub no_ignore_dot: bool,
     pub no_ignore_vcs: bool,
+    pub ignore_rust_tests: bool,
     pub output: Option<Format>,
     pub streaming: Option<Streaming>,
     pub print_languages: bool,
@@ -155,6 +156,14 @@ impl Cli {
                         those in parent directories.\
                     ",
                 ))
+            .arg(Arg::new("ignore_rust_tests")
+            .long("ignore-rust-tests")
+            .action(ArgAction::SetTrue)
+            .help(
+                "\
+                    Ignore Rust test files when counting lines.\
+                ",
+            ))
             .arg(
                 Arg::new("output")
                     .long("output")
@@ -243,6 +252,7 @@ impl Cli {
         let no_ignore_parent = matches.get_flag("no_ignore_parent");
         let no_ignore_dot = matches.get_flag("no_ignore_dot");
         let no_ignore_vcs = matches.get_flag("no_ignore_vcs");
+        let ignore_rust_tests = matches.get_flag("ignore_rust_tests");
         let print_languages = matches.get_flag("languages");
         let verbose = matches.get_count("verbose") as u64;
         let compact = matches.get_flag("compact");
@@ -291,6 +301,7 @@ impl Cli {
             no_ignore_parent,
             no_ignore_dot,
             no_ignore_vcs,
+            ignore_rust_tests,
             output,
             streaming,
             print_languages,
@@ -425,6 +436,12 @@ impl Cli {
             Some(true)
         } else {
             config.no_ignore_vcs
+        };
+
+        config.ignore_rust_tests = if self.ignore_rust_tests {
+            Some(true)
+        } else {
+            config.ignore_rust_tests
         };
 
         config.for_each_fn = match self.streaming {

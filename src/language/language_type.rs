@@ -14,13 +14,13 @@ use crate::{
     utils::{ext::SliceExt, fs as fsutils},
 };
 
+use self::LanguageType::*;
+use crate::ignore_rust_tests::filter_lines;
 use encoding_rs_io::DecodeReaderBytesBuilder;
 use grep_searcher::{LineIter, LineStep};
 use once_cell::sync::Lazy;
 use rayon::prelude::*;
 use serde::Serialize;
-
-use self::LanguageType::*;
 
 include!(concat!(env!("OUT_DIR"), "/language_type.rs"));
 
@@ -65,6 +65,12 @@ impl LanguageType {
 
     /// Parses the bytes provided as the given [`LanguageType`].
     pub fn parse_from_slice<A: AsRef<[u8]>>(self, text: A, config: &Config) -> CodeStats {
+        let text: Cow<[u8]> = if config.ignore_rust_tests.is_some_and(|opt| opt) && self == Rust {
+            Cow::Owned(filter_lines(text.as_ref()))
+        } else {
+            Cow::Borrowed(text.as_ref())
+        };
+
         let text = text.as_ref();
 
         if self == Jupyter {
